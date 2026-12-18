@@ -1,0 +1,11 @@
+#!/bin/sh
+# Lanzador de Clima Glass: encuentra el paquete Python en el árbol del repositorio,
+# en ~/.local/share/clima-glass (install.sh) o en /usr/lib/clima-glass (.deb).
+here="$(dirname "$(readlink -f "$0")")"
+for root in "$here/.." "$HOME/.local/share/clima-glass" /usr/lib/clima-glass; do
+    if [ -d "$root/clima_glass" ]; then
+        PYTHONPATH="$root${PYTHONPATH:+:$PYTHONPATH}" exec python3 -m clima_glass "$@"
+    fi
+done
+echo "clima-glass: no se encontró el paquete clima_glass" >&2
+exit 1

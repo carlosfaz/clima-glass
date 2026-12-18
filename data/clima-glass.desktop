@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Clima Glass
+Comment=Widget de clima con efecto cristal para el escritorio
+Exec=clima-glass
+Icon=clima-glass
+Terminal=false
+Categories=Utility;GTK;
+StartupNotify=false
+Keywords=clima;tiempo;weather;widget;

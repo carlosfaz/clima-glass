@@ -1,0 +1,20 @@
+#!/bin/sh
+# /etc/NetworkManager/dispatcher.d/91-clima-glass-location
+# Al conectarte a una red, le pide a Clima Glass que actualice la ciudad del widget según tu IP.
+# Solo hace algo si tienes activado «Ubicación automática» en los Ajustes del widget.
+[ "$2" = "up" ] || exit 0
+case "$1" in lo|tun*|wg*|tap*|docker*|virbr*|veth*) exit 0 ;; esac
+
+# Usuarios con una sesión gráfica activa (normalmente uno).
+loginctl list-sessions --no-legend 2>/dev/null | while read -r sid uid user _; do
+    [ "$(loginctl show-session "$sid" -p Active --value 2>/dev/null)" = "yes" ] || continue
+    case "$(loginctl show-session "$sid" -p Type --value 2>/dev/null)" in x11|wayland) ;; *) continue ;; esac
+    home="$(getent passwd "$user" | cut -d: -f6)"
+    for bin in "$home/.local/bin/clima-glass" /usr/bin/clima-glass; do
+        [ -x "$bin" ] || continue
+        # En segundo plano: NetworkManager no debe esperar (el programa reintenta mientras la red se estabiliza).
+        systemd-run --no-block --quiet --collect --unit="clima-glass-locate-$uid" --uid="$uid" "$bin" --locate
+        break
+    done
+done
+exit 0
